@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- build: 2026-12-27-v1 -->
+<!-- build: 2026-12-27-v2 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b3528">
@@ -34,6 +34,7 @@
   }
 
   *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none !important}
   html{scroll-behavior:smooth}
   body{
     margin:0;
@@ -634,9 +635,222 @@
     .footer-grid{grid-template-columns:1fr;gap:30px}
     .footer-bottom{flex-direction:column;gap:8px}
     .confirm-summary{padding:20px}
-  }
-</style>
-</head>
+      }
+
+      /* Chat assistant */
+      .chat-launcher{
+        position:fixed;
+        right:22px;
+        bottom:22px;
+        z-index:90;
+        display:inline-flex;
+        align-items:center;
+        gap:9px;
+        min-height:52px;
+        padding:0 18px 0 14px;
+        border:0;
+        border-radius:99px;
+        background:var(--green-900);
+        color:var(--cream);
+        box-shadow:0 14px 34px rgba(8,35,27,.28);
+        font-size:.94rem;
+        font-weight:750;
+      }
+      .chat-launcher svg{width:22px;height:22px;color:var(--lime);flex:0 0 22px}
+      .chat-launcher:hover{background:var(--green-800)}
+
+      .chat-panel{
+        position:fixed;
+        right:22px;
+        bottom:90px;
+        z-index:95;
+        display:flex;
+        flex-direction:column;
+        width:min(390px,calc(100vw - 32px));
+        height:min(620px,calc(100vh - 140px));
+        overflow:hidden;
+        background:var(--paper);
+        border:1px solid var(--line);
+        border-radius:24px;
+        box-shadow:0 30px 80px rgba(8,35,27,.32);
+      }
+      .chat-panel[aria-hidden="true"]{display:none}
+
+      .chat-header{
+        display:flex;align-items:center;justify-content:space-between;gap:12px;
+        padding:14px 16px;
+        background:var(--green-900);
+        color:var(--cream);
+      }
+      .chat-header-id{display:flex;align-items:center;gap:10px;min-width:0}
+      .chat-avatar{
+        width:40px;height:40px;flex:0 0 40px;
+        display:grid;place-items:center;
+        border-radius:13px;
+        background:var(--lime);
+        color:var(--green-950);
+        font-family:var(--font-display);
+        font-size:1.25rem;
+        font-weight:700;
+      }
+      .chat-eyebrow{font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--lime)}
+      .chat-header h2{font-size:1.05rem;line-height:1.2;margin:2px 0 0}
+      .chat-close{
+        width:38px;height:38px;flex:0 0 38px;
+        display:grid;place-items:center;
+        border:0;border-radius:11px;
+        background:rgba(255,255,255,.1);
+        color:var(--cream);
+      }
+      .chat-close svg{width:20px;height:20px}
+      .chat-close:hover{background:rgba(255,255,255,.18)}
+
+      .chat-notice{
+        padding:10px 14px;
+        background:#fff4d6;
+        border-bottom:1px solid #e8cf8a;
+        color:#5b4112;
+        font-size:.76rem;
+        line-height:1.4;
+      }
+
+      .chat-body{
+        flex:1;
+        min-height:0;
+        overflow-y:auto;
+        display:flex;
+        flex-direction:column;
+        gap:10px;
+        padding:16px;
+        background:var(--cream);
+      }
+      .chat-row{display:flex;align-items:flex-start;gap:8px}
+      .chat-row.user{justify-content:flex-end}
+      .chat-bubble{
+        max-width:84%;
+        padding:11px 14px;
+        border-radius:16px;
+        font-size:.89rem;
+        line-height:1.45;
+      }
+      .chat-row.bot .chat-bubble{
+        background:var(--paper);
+        border:1px solid var(--line);
+        border-top-left-radius:6px;
+      }
+      .chat-row.user .chat-bubble{
+        background:var(--green-800);
+        color:var(--cream);
+        border-top-right-radius:6px;
+      }
+      .chat-typing{display:flex;align-items:center;gap:4px;padding:14px}
+      .chat-typing span{
+        width:7px;height:7px;border-radius:50%;
+        background:var(--green-700);
+        animation:chatBlink 1.2s infinite ease-in-out;
+      }
+      .chat-typing span:nth-child(2){animation-delay:.15s}
+      .chat-typing span:nth-child(3){animation-delay:.3s}
+      @keyframes chatBlink{
+        0%,80%,100%{opacity:.25;transform:translateY(0)}
+        40%{opacity:1;transform:translateY(-2px)}
+      }
+
+      .chat-quick{
+        display:flex;flex-wrap:wrap;gap:6px;
+        padding:8px 12px;
+        background:var(--paper);
+        border-top:1px solid var(--line);
+      }
+      .chat-quick button{
+        border:1px solid var(--line-strong);
+        border-radius:99px;
+        background:var(--cream);
+        color:var(--green-900);
+        padding:7px 11px;
+        font-size:.76rem;
+        font-weight:750;
+      }
+      .chat-quick button:hover{background:var(--lime-soft)}
+
+      .chat-composer{
+        display:flex;
+        gap:8px;
+        padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+        background:var(--paper);
+        border-top:1px solid var(--line);
+      }
+      .chat-composer input{
+        flex:1;
+        min-width:0;
+        min-height:44px;
+        padding:0 12px;
+        border:1.5px solid var(--line-strong);
+        border-radius:12px;
+        background:#fff;
+        color:var(--ink);
+        font-size:.9rem;
+      }
+      .chat-composer input:focus{
+        outline:none;border-color:var(--green-700);box-shadow:0 0 0 3px rgba(217,242,107,.55);
+      }
+      .chat-composer button{
+        width:44px;height:44px;flex:0 0 44px;
+        display:grid;place-items:center;
+        border:0;border-radius:12px;
+        background:var(--green-800);
+        color:var(--lime);
+      }
+      .chat-composer button svg{width:21px;height:21px}
+      .chat-composer button:disabled{opacity:.45;cursor:not-allowed}
+
+      .chat-handoff-card{
+        background:var(--paper);
+        border:1.5px solid var(--green-700);
+        border-radius:18px;
+        padding:16px;
+        margin:2px 0 8px;
+      }
+      .chat-handoff-card h3{
+        font-family:var(--font-display);
+        font-size:1.35rem;
+        line-height:1.15;
+        margin:8px 0 6px;
+      }
+      .chat-handoff-card p{
+        color:var(--muted);
+        font-size:.87rem;
+        line-height:1.5;
+        margin:0 0 12px;
+      }
+      .chat-handoff-card > .btn{min-height:44px;font-size:.9rem}
+      .chat-handoff-card .field{margin-bottom:10px}
+      .chat-handoff-card .field label{font-size:.82rem}
+      .chat-handoff-card .field input{
+        min-height:44px;
+        font-size:.9rem;
+        padding:10px 12px;
+      }
+      .chat-handoff-card .chat-form-note{
+        font-size:.78rem;
+        color:var(--green-700);
+        margin-top:8px;
+      }
+      .chat-handoff-card .chat-form-note.error{color:#a3271f}
+
+      @media (max-width:760px){
+        .chat-launcher{right:14px;bottom:84px}
+        .chat-panel{
+          left:12px;
+          right:12px;
+          width:auto;
+          bottom:80px;
+          height:min(72vh,580px);
+          border-radius:22px;
+        }
+              }
+        </style>
+        </head>
 <body>
 <a class="skip-link" href="#view">Skip to content</a>
 <div class="demo-bar"><strong>Prototype demo.</strong> Request details stay on this screen and are not sent to Coach T.</div>
@@ -1321,7 +1535,260 @@
   });
 
   render();
-})();
-</script>
-</body>
-</html>
+  })();
+  </script>
+
+  <button class="chat-launcher" type="button" id="chat-launcher" aria-expanded="false" aria-controls="chat-panel" aria-label="Open Coach T assistant">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.2L3 20l1.3-4.2A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 11h7M8.5 14h4"/></svg>
+    <span>Help</span>
+  </button>
+
+  <section class="chat-panel" id="chat-panel" role="dialog" aria-modal="true" aria-labelledby="chat-title" aria-hidden="true">
+    <div class="chat-header">
+      <div class="chat-header-id">
+        <span class="chat-avatar" aria-hidden="true">T</span>
+        <div>
+          <div class="chat-eyebrow">Automated assistant</div>
+          <h2 id="chat-title">Coach T Assistant</h2>
+        </div>
+      </div>
+      <button class="chat-close" type="button" id="chat-close" aria-label="Close assistant">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <div class="chat-notice">Prototype replies. I can answer common questions, but I cannot book, send messages, or replace Coach T.</div>
+    <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div class="chat-quick" id="chat-quick">
+      <button type="button" data-chat-question="How much does a lesson cost?">Cost</button>
+      <button type="button" data-chat-question="Where are you located?">Location</button>
+      <button type="button" data-chat-question="What levels do you teach?">Levels</button>
+      <button type="button" data-chat-question="How do I book a lesson?">How to book</button>
+    </div>
+    <form class="chat-composer" id="chat-form">
+      <label class="sr-only" for="chat-input">Ask a question about Coach T's lessons</label>
+      <input id="chat-input" type="text" placeholder="Ask about pricing, location, or lessons" autocomplete="off">
+      <button type="submit" aria-label="Send message">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.5 18-4-8-8-4L21 3z"/></svg>
+      </button>
+    </form>
+
+    <div class="chat-handoff-card" id="chat-handoff-card" hidden>
+      <span class="chat-avatar" aria-hidden="true">?</span>
+      <h3>Talk to a person</h3>
+      <p>I'm an automated assistant and can't transfer this chat. Reach Coach T through his Thumbtack profile, or use the prototype callback form below.</p>
+      <a class="btn btn-dark btn-block" href="https://www.thumbtack.com/ga/mcdonough/tennis-lessons/beat-odds-tennis-with-coach-t/service/550726815667380229" target="_blank" rel="noopener">Open Thumbtack profile</a>
+      <p style="font-size:.78rem;margin-top:10px;margin-bottom:14px">The source listing does not publish a direct phone number or email address.</p>
+      <form id="chat-callback-form" novalidate>
+        <div class="field">
+          <label for="chat-name">Name</label>
+          <input id="chat-name" name="chatName" type="text" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="chat-contact">Email or phone</label>
+          <input id="chat-contact" name="chatContact" type="text" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="chat-time">Preferred time <span class="optional">(optional)</span></label>
+          <input id="chat-time" name="chatTime" type="text" placeholder="e.g., Saturday morning">
+        </div>
+        <button class="btn btn-lime btn-block" type="submit">Request a callback</button>
+        <p class="chat-form-note" id="chat-callback-note" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <script>
+  (function(){
+    "use strict";
+
+    var launcher = document.getElementById("chat-launcher");
+    var panel = document.getElementById("chat-panel");
+    var closeButton = document.getElementById("chat-close");
+    var chatBody = document.getElementById("chat-body");
+    var chatForm = document.getElementById("chat-form");
+    var chatInput = document.getElementById("chat-input");
+    var chatQuick = document.getElementById("chat-quick");
+    var handoffCard = document.getElementById("chat-handoff-card");
+    var callbackForm = document.getElementById("chat-callback-form");
+    var callbackNote = document.getElementById("chat-callback-note");
+
+    if (!launcher || !panel || !chatBody || !chatForm || !handoffCard || !callbackForm) { return; }
+
+    var chatEscalated = false;
+    var chatUnanswered = 0;
+    var chatReplyToken = 0;
+
+    var responses = {
+      price: "A private lesson is $55 per session. Military discounts are available. Payment methods include cash, credit card, Samsung Pay, Venmo, and Zelle.",
+      location: "Coach T is in McDonough, Georgia, and serves metro Atlanta. Lessons can be at Coach T's court or at your location.",
+      levels: "Private lessons accept no experience, beginner, intermediate, and advanced players, including players aiming for college level.",
+      booking: "Use the Request a lesson form to draft a request, then open Coach T's Thumbtack listing to send it. Coach T typically responds within one day. I can't book or send messages for you.",
+      about: "Coach T has played tennis for 40+ years, played D1 college tennis, served in the USAF, coached tennis and basketball for 25+ years, and is currently Girls Head Coach at MidTown High School.",
+      reviews: "Coach T has 35 Thumbtack reviews at a 5.0 average.",
+      hours: "Coach T's listed hours are Sunday through Saturday, 7:00 AM to 7:00 PM Eastern Time.",
+      bring: "Wear comfortable clothes and athletic shoes, and bring water. Ask Coach T about racquets, balls, and court details when you request a lesson.",
+      cancellation: "The source listing does not publish a cancellation or reschedule policy. Ask Coach T directly through Thumbtack."
+    };
+
+    var defaultResponse = "I can help with pricing, location, levels, hours, what to bring, or how to request a lesson. What would you like to know?";
+
+    function addMessage(text, sender){
+      var row = document.createElement("div");
+      row.className = "chat-row " + sender;
+      var bubble = document.createElement("div");
+      bubble.className = "chat-bubble";
+      bubble.textContent = text;
+      row.appendChild(bubble);
+      chatBody.appendChild(row);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function scrollChat(){
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function botReply(text, delay){
+      var token = ++chatReplyToken;
+      var typing = document.createElement("div");
+      typing.className = "chat-row bot";
+      typing.innerHTML = '<div class="chat-bubble chat-typing"><span></span><span></span><span></span></div>';
+      chatBody.appendChild(typing);
+      scrollChat();
+
+      window.setTimeout(function(){
+        if (token !== chatReplyToken) { return; }
+        if (typing.parentNode) { typing.parentNode.removeChild(typing); }
+        addMessage(text, "bot");
+      }, delay || 550);
+    }
+
+    function matchIntent(text){
+      var value = text.toLowerCase();
+      if (/(human|person|representative|agent|real person|talk to someone|speak to someone|complaint|refund|legal|attorney|frustrated|not working|unacceptable)/.test(value)) { return "escalate"; }
+      if (/(price|cost|pricing|how much|\$55|fee)/.test(value)) { return "price"; }
+      if (/(where|location|located|mcdonough|atlanta|georgia|address)/.test(value)) { return "location"; }
+      if (/(level|levels|beginner|advanced|college|experience)/.test(value)) { return "levels"; }
+      if (/(book|booking|request|thumbtack|schedule|appointment)/.test(value)) { return "booking"; }
+      if (/(coach|background|d1|usaf|midtown|about you|your background)/.test(value)) { return "about"; }
+      if (/(review|rating|rated|feedback)/.test(value)) { return "reviews"; }
+      if (/(hours|open|7:00|time)/.test(value)) { return "hours"; }
+      if (/(bring|wear|what should i wear|equip|racquet|ball|water)/.test(value)) { return "bring"; }
+      if (/(cancel|reschedul|policy)/.test(value)) { return "cancellation"; }
+      return "";
+    }
+
+    function showHandoff(){
+      handoffCard.hidden = false;
+      chatBody.insertBefore(handoffCard, chatBody.firstChild);
+      chatQuick.hidden = true;
+      chatForm.hidden = true;
+      var link = handoffCard.querySelector("a, button, input");
+      if (link) { link.focus(); }
+    }
+
+    function escalate(){
+      chatEscalated = true;
+      chatReplyToken++;
+      addMessage("I can't transfer this chat, but I can point you to a person. Use the Thumbtack profile or the callback form below.", "bot");
+      showHandoff();
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function openChat(){
+      panel.setAttribute("aria-hidden", "false");
+      launcher.setAttribute("aria-expanded", "true");
+      scrollChat();
+      window.setTimeout(function(){
+        if (chatEscalated) {
+          var target = handoffCard.querySelector("a, button, input");
+          if (target) { target.focus(); }
+        } else {
+          chatInput.focus();
+        }
+      }, 80);
+    }
+
+    function closeChat(){
+      panel.setAttribute("aria-hidden", "true");
+      launcher.setAttribute("aria-expanded", "false");
+      launcher.focus();
+    }
+
+    addMessage("Hi, I'm the Coach T assistant. I can answer common questions about lessons, pricing, location, and how to request a lesson. What would you like to know?", "bot");
+
+    launcher.addEventListener("click", function(){
+      if (panel.getAttribute("aria-hidden") === "true") { openChat(); }
+      else { closeChat(); }
+    });
+
+    closeButton.addEventListener("click", closeChat);
+
+    chatForm.addEventListener("submit", function(event){
+      event.preventDefault();
+      if (chatEscalated) { return; }
+      var text = chatInput.value.trim();
+      if (!text) { return; }
+      addMessage(text, "user");
+      chatInput.value = "";
+
+      var intent = matchIntent(text);
+      if (intent === "escalate") { escalate(); return; }
+      if (intent) {
+        chatUnanswered = 0;
+        botReply(responses[intent]);
+        return;
+      }
+      chatUnanswered++;
+      if (chatUnanswered >= 3) {
+        escalate();
+        return;
+      }
+      botReply(defaultResponse);
+    });
+
+    chatQuick.addEventListener("click", function(event){
+      var button = event.target.closest("[data-chat-question]");
+      if (!button || chatEscalated) { return; }
+      chatInput.value = button.getAttribute("data-chat-question");
+      chatForm.requestSubmit();
+    });
+
+    callbackForm.addEventListener("submit", function(event){
+      event.preventDefault();
+      var name = document.getElementById("chat-name");
+      var contact = document.getElementById("chat-contact");
+      if (!name.value.trim() || !contact.value.trim()) {
+        callbackNote.classList.add("error");
+        callbackNote.textContent = "Enter your name and an email or phone number.";
+        return;
+      }
+      callbackNote.classList.remove("error");
+      callbackNote.textContent = "Prototype callback request saved on this screen. Nothing was sent to Coach T.";
+      callbackForm.reset();
+    });
+
+    panel.addEventListener("keydown", function(event){
+      if (event.key === "Escape") {
+        closeChat();
+        return;
+      }
+      if (event.key !== "Tab") { return; }
+      var focusable = Array.prototype.filter.call(
+        panel.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+        function(element){ return !element.disabled && element.offsetParent !== null; }
+      );
+      if (!focusable.length) { return; }
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
+  })();
+  </script>
+  </body>
+  </html>
