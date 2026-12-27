@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- build: 2026-12-27-v2 -->
+<!-- build: 2026-12-27-v3 -->
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0b3528">
@@ -456,13 +456,18 @@
   .field .error{display:none;color:#a3271f;font-size:.82rem;font-weight:650}
   .field.invalid .error{display:block}
   .form-note{
-    display:flex;gap:11px;align-items:flex-start;
-    padding:14px 16px;border-radius:14px;
-    background:#fff4d6;border:1px solid #e8cf8a;color:#5b4112;
-    font-size:.88rem;line-height:1.5;
-    margin:22px 0 0;
-  }
-  .form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+      display:flex;gap:11px;align-items:flex-start;
+      padding:14px 16px;border-radius:14px;
+      background:#fff4d6;border:1px solid #e8cf8a;color:#5b4112;
+      font-size:.88rem;line-height:1.5;
+      margin:22px 0 0;
+    }
+    .form-error{
+      padding:14px 16px;border-radius:14px;
+      background:#fff1ef;border:1px solid #f3b6ae;color:#8a1f16;
+      font-size:.9rem;line-height:1.5;margin:18px 0 0;
+    }
+    .form-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
   .form-actions .right{display:flex;gap:12px;flex-wrap:wrap}
 
   .request-summary{position:sticky;top:100px;display:grid;gap:16px}
@@ -727,12 +732,13 @@
       .chat-row{display:flex;align-items:flex-start;gap:8px}
       .chat-row.user{justify-content:flex-end}
       .chat-bubble{
-        max-width:84%;
-        padding:11px 14px;
-        border-radius:16px;
-        font-size:.89rem;
-        line-height:1.45;
-      }
+              max-width:84%;
+              padding:11px 14px;
+              border-radius:16px;
+              font-size:.89rem;
+              line-height:1.45;
+              white-space:pre-wrap;
+            }
       .chat-row.bot .chat-bubble{
         background:var(--paper);
         border:1px solid var(--line);
@@ -853,7 +859,7 @@
         </head>
 <body>
 <a class="skip-link" href="#view">Skip to content</a>
-<div class="demo-bar"><strong>Prototype demo.</strong> Request details stay on this screen and are not sent to Coach T.</div>
+<div class="demo-bar"><strong>Live prototype.</strong> Request and callback forms email the site owner. No time is held and no payment is processed.</div>
 
 <header class="site-header">
   <div class="wrap header-inner">
@@ -867,7 +873,7 @@
       <button type="button" data-nav="request">Request</button>
     </nav>
     <div class="header-actions">
-      <span class="demo-pill">Prototype</span>
+      <span class="demo-pill">Beta</span>
       <button type="button" class="btn btn-lime btn-sm" data-nav="request"><span>Request a lesson</span></button>
     </div>
   </div>
@@ -902,7 +908,7 @@
       </div>
       <div class="footer-bottom">
         <span>© 2026 Coach T Flatrock. Prototype site built from Coach T's Thumbtack listing, accessed December 27, 2026.</span>
-        <span>Prototype only. No booking is sent, confirmed, or held.</span>
+                <span>Requests are emailed to the site owner. No time is held and no payment is processed.</span>
       </div>
     </div>
   </footer>
@@ -929,9 +935,15 @@
   "use strict";
 
   var THUMBTACK_URL = "https://www.thumbtack.com/ga/mcdonough/tennis-lessons/beat-odds-tennis-with-coach-t/service/550726815667380229";
-  var currentView = "home";
-  var submitted = false;
-  var toastTimer = null;
+    var FORM_ENDPOINT = "https://flowform.to/henrimetty@yahoo.com";
+    var CHAT_ENDPOINT = "https://text.pollinations.ai/openai";
+    window.COACH_T_CONFIG = { formEndpoint: FORM_ENDPOINT, chatEndpoint: CHAT_ENDPOINT, thumbtackUrl: THUMBTACK_URL };
+    var currentView = "home";
+    var submitted = false;
+    var submitting = false;
+    var sendError = "";
+    var sentAt = "";
+    var toastTimer = null;
 
   var form = {
     firstName: "",
@@ -1272,11 +1284,12 @@
       return confirmationHTML();
     }
     var f = form;
-    return '' +
+        var submitLabel = submitting ? "Sending..." : "Send my request";
+        return '' +
       '<div class="page-head">' +
         '<div class="eyebrow">Request a lesson</div>' +
         '<h2>Tell Coach T about your game.</h2>' +
-        '<p>Share your level, age, location, and availability. This prototype keeps your request on this screen only. To send it, use the Thumbtack listing after you draft it.</p>' +
+        '<p>Fill this out and send it. The form emails your request to the site owner. It does not hold a time or process payment; Coach T will confirm availability.</p>' +
       '</div>' +
       '<div class="request-grid">' +
         '<div class="card form-card">' +
@@ -1331,14 +1344,15 @@
                 '<textarea id="notes" name="notes" rows="3" placeholder="Goals, prior experience, equipment questions, or anything else useful.">' + esc(f.notes) + '</textarea>' +
               '</div>' +
             '</div>' +
-            '<div class="form-note">' +
-              '<strong>Prototype note.</strong> This form does not send anything. Your request stays on this screen until you copy it or open the Thumbtack listing. The real request goes through Coach T\u2019s Thumbtack profile.' +
+                        (sendError ? '<div class="form-error" role="alert">' + esc(sendError) + '</div>' : '') +
+                        '<div class="form-note">' +
+              '<strong>How sending works.</strong> This form posts to a form service that emails your request to the site owner. Please do not include payment card numbers. The site does not hold a time or take payment; Coach T will confirm availability.' +
             '</div>' +
             '<div class="form-actions">' +
               '<span class="hint">Fields marked * are required.</span>' +
               '<div class="right">' +
                 '<button type="button" class="btn btn-ghost" data-nav="home">Back to home</button>' +
-                '<button type="submit" class="btn btn-lime">Draft my request</button>' +
+                '<button type="submit" class="btn btn-lime">' + submitLabel + '</button>' +
               '</div>' +
             '</div>' +
           '</form>' +
@@ -1358,8 +1372,8 @@
             '<div class="summary-row"><span>Military discounts</span><span>Available</span></div>' +
           '</div>' +
           '<div class="summary-card">' +
-            '<div class="label">Sending it for real</div>' +
-            '<p>This is a prototype. Use the Thumbtack listing to reach Coach T\u2019s profile and send the request there.</p>' +
+            '<div class="label">Where it goes</div>' +
+                        '<p>Your request is emailed to the site owner through a form service. The Thumbtack listing is the marketplace profile and a backup if email fails.</p>' +
             '<a class="btn btn-dark btn-block" href="' + esc(THUMBTACK_URL) + '" target="_blank" rel="noopener" style="margin-top:16px">Open Thumbtack listing</a>' +
           '</div>' +
         '</aside>' +
@@ -1371,15 +1385,15 @@
     var requestText = buildRequestText();
     return '' +
       '<div class="page-head">' +
-        '<div class="eyebrow">Request drafted</div>' +
-        '<h2>Your request is ready.</h2>' +
-        '<p>This is a prototype. Nothing has been sent to Coach T, and no time is held.</p>' +
-      '</div>' +
+              '<div class="eyebrow">Request sent</div>' +
+              '<h2>Thank you — your request is on its way.</h2>' +
+              '<p>Your request was emailed to the site owner. This site does not hold a time or process payment; Coach T will confirm availability.</p>' +
+            '</div>' +
       '<div class="card confirmation">' +
         '<div class="confirm-icon">' + checkIcon() + '</div>' +
-        '<h3>Request drafted in this tab</h3>' +
-                  '<p>Use the copy button to take the text, then open Coach T\u2019s Thumbtack listing and send it. You can also copy it into a message of your own. If copying is unavailable, select the text in the box below and copy it manually.</p>' +
-        '<div class="confirm-ref">Prototype request</div>' +
+        '<h3>Request sent to the site owner</h3>' +
+                  '<p>Your request summary is below for your records. If you need to add or change something, reply to the confirmation email or use the Thumbtack listing.</p>' +
+        '<div class="confirm-ref">Sent request</div>' +
         '<div class="confirm-summary">' +
           '<h4>Request summary</h4>' +
           '<div class="summary-row"><span>Name</span><strong>' + esc((f.firstName + " " + f.lastName).trim()) + '</strong></div>' +
@@ -1392,13 +1406,12 @@
           '<textarea class="request-text" readonly>' + esc(requestText) + '</textarea>' +
         '</div>' +
         '<div class="confirm-actions">' +
-          '<button type="button" class="btn btn-lime" data-action="copy-request">Copy request</button>' +
-          '<a class="btn btn-dark" href="' + esc(THUMBTACK_URL) + '" target="_blank" rel="noopener">Open Thumbtack listing</a>' +
-          '<button type="button" class="btn btn-ghost" data-action="reset-request">Start another request</button>' +
-        '</div>' +
-        '<div class="confirm-note">' +
-          '<strong>What happens next.</strong> In a live request, Coach T would review the details, respond typically within one day, and confirm availability. If you hire through Thumbtack, the Thumbtack Guarantee may apply. Nothing from this prototype has been sent or held.' +
-        '</div>' +
+                  '<button type="button" class="btn btn-lime" data-action="reset-request">Send another request</button>' +
+                  '<a class="btn btn-dark" href="' + esc(THUMBTACK_URL) + '" target="_blank" rel="noopener">Open Thumbtack listing</a>' +
+                '</div>' +
+                '<div class="confirm-note">' +
+                  '<strong>What happens next.</strong> The site owner receives your request by email and typically responds within one day. If you hire through Thumbtack, the Thumbtack Guarantee may apply. This site does not hold a time or process payment.' +
+                '</div>' +
       '</div>';
   }
 
@@ -1500,8 +1513,8 @@
     } else if (action === "reset-request") {
       form.firstName = ""; form.lastName = ""; form.email = ""; form.phone = "";
       form.level = "Beginner"; form.age = ""; form.location = ""; form.times = ""; form.notes = "";
-      submitted = false; errors = null;
-      render();
+            submitted = false; errors = null; submitting = false; sendError = "";
+            render();
       window.scrollTo({ top: 0, behavior: "auto" });
     }
   });
@@ -1519,20 +1532,73 @@
   });
 
   document.addEventListener("submit", function(event){
-    var formEl = event.target;
-    if (!formEl || formEl.id !== "request-form") { return; }
-    event.preventDefault();
-    var e = validateRequest();
-    if (Object.keys(e).length) {
-      applyErrors(e);
-      showToast("Please check the highlighted fields.");
-      return;
-    }
-    submitted = true;
-    errors = null;
-    render();
-    window.scrollTo({ top: 0, behavior: "auto" });
-  });
+      var formEl = event.target;
+      if (!formEl || formEl.id !== "request-form") { return; }
+      event.preventDefault();
+      if (submitting) { return; }
+      var e = validateRequest();
+      if (Object.keys(e).length) {
+        applyErrors(e);
+        showToast("Please check the highlighted fields.");
+        return;
+      }
+      submitted = false;
+      errors = null;
+      sendError = "";
+      submitting = true;
+      var button = formEl.querySelector('button[type="submit"]');
+      if (button) { button.disabled = true; button.textContent = "Sending..."; }
+
+      var payload = {
+        name: (form.firstName + " " + form.lastName).trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        level: form.level,
+        age: form.age,
+        location: form.location,
+        times: form.times,
+        notes: form.notes,
+        _subject: "New tennis lesson request - Coach T Flatrock",
+        _gotcha: ""
+      };
+
+      var controller = new AbortController();
+      var timeout = window.setTimeout(function(){ controller.abort(); }, 15000);
+
+      fetch(window.COACH_T_CONFIG.formEndpoint, {
+        method: "POST",
+        headers: { "Accept": "application/json", "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: controller.signal
+      })
+        .then(function(response){
+          return response.json().catch(function(){ return {}; }).then(function(data){
+            return { ok: response.ok && data.success === true, data: data };
+          });
+        })
+        .then(function(result){
+          if (!result.ok) {
+            throw new Error((result.data && result.data.message) || "The form service rejected the request.");
+          }
+          submitted = true;
+          submitting = false;
+          sentAt = new Date().toISOString();
+          render();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        })
+        .catch(function(error){
+          submitting = false;
+          var detail = error && error.name === "AbortError"
+            ? "The request took too long."
+            : (error && error.message ? error.message : "");
+          sendError = "Could not send your request. " + (detail ? detail + " " : "") + "Please check your connection and try again, or use the Thumbtack listing.";
+          render();
+          window.scrollTo({ top: 0, behavior: "auto" });
+        })
+        .finally(function(){
+          window.clearTimeout(timeout);
+        });
+    });
 
   render();
   })();
@@ -1556,13 +1622,13 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
       </button>
     </div>
-    <div class="chat-notice">Prototype replies. I can answer common questions, but I cannot book, send messages, or replace Coach T.</div>
+    <div class="chat-notice">AI assistant. Replies are generated by a third-party AI service. I can answer common questions, but I cannot book, send messages, or replace Coach T. Please do not share payment card numbers or sensitive personal information.</div>
     <div class="chat-body" id="chat-body" role="log" aria-live="polite" aria-label="Conversation"></div>
     <div class="chat-quick" id="chat-quick">
       <button type="button" data-chat-question="How much does a lesson cost?">Cost</button>
-      <button type="button" data-chat-question="Where are you located?">Location</button>
-      <button type="button" data-chat-question="What levels do you teach?">Levels</button>
-      <button type="button" data-chat-question="How do I book a lesson?">How to book</button>
+            <button type="button" data-chat-question="Where are you located?">Location</button>
+            <button type="button" data-chat-question="What levels do you teach?">Levels</button>
+            <button type="button" data-chat-question="Start request">Start request</button>
     </div>
     <form class="chat-composer" id="chat-form">
       <label class="sr-only" for="chat-input">Ask a question about Coach T's lessons</label>
@@ -1575,7 +1641,7 @@
     <div class="chat-handoff-card" id="chat-handoff-card" hidden>
       <span class="chat-avatar" aria-hidden="true">?</span>
       <h3>Talk to a person</h3>
-      <p>I'm an automated assistant and can't transfer this chat. Reach Coach T through his Thumbtack profile, or use the prototype callback form below.</p>
+      <p>This chat can't be transferred. The callback form below sends your details by email to the site owner; it does not book a time. You can also open Coach T's Thumbtack profile.</p>
       <a class="btn btn-dark btn-block" href="https://www.thumbtack.com/ga/mcdonough/tennis-lessons/beat-odds-tennis-with-coach-t/service/550726815667380229" target="_blank" rel="noopener">Open Thumbtack profile</a>
       <p style="font-size:.78rem;margin-top:10px;margin-bottom:14px">The source listing does not publish a direct phone number or email address.</p>
       <form id="chat-callback-form" novalidate>
@@ -1588,11 +1654,16 @@
           <input id="chat-contact" name="chatContact" type="text" autocomplete="email">
         </div>
         <div class="field">
-          <label for="chat-time">Preferred time <span class="optional">(optional)</span></label>
-          <input id="chat-time" name="chatTime" type="text" placeholder="e.g., Saturday morning">
-        </div>
-        <button class="btn btn-lime btn-block" type="submit">Request a callback</button>
-        <p class="chat-form-note" id="chat-callback-note" role="status" aria-live="polite"></p>
+                  <label for="chat-time">Preferred time <span class="optional">(optional)</span></label>
+                  <input id="chat-time" name="chatTime" type="text" placeholder="e.g., Saturday morning">
+                </div>
+                <div class="field">
+                  <label for="chat-message">What is this about? <span class="optional">(optional)</span></label>
+                  <textarea id="chat-message" name="chatMessage" rows="2" placeholder="A short note about your question"></textarea>
+                </div>
+                <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" style="display:none">
+                <button class="btn btn-lime btn-block" type="submit">Request a callback</button>
+                <p class="chat-form-note" id="chat-callback-note" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -1615,22 +1686,29 @@
     if (!launcher || !panel || !chatBody || !chatForm || !handoffCard || !callbackForm) { return; }
 
     var chatEscalated = false;
-    var chatUnanswered = 0;
-    var chatReplyToken = 0;
+        var chatReplyToken = 0;
 
-    var responses = {
-      price: "A private lesson is $55 per session. Military discounts are available. Payment methods include cash, credit card, Samsung Pay, Venmo, and Zelle.",
-      location: "Coach T is in McDonough, Georgia, and serves metro Atlanta. Lessons can be at Coach T's court or at your location.",
-      levels: "Private lessons accept no experience, beginner, intermediate, and advanced players, including players aiming for college level.",
-      booking: "Use the Request a lesson form to draft a request, then open Coach T's Thumbtack listing to send it. Coach T typically responds within one day. I can't book or send messages for you.",
-      about: "Coach T has played tennis for 40+ years, played D1 college tennis, served in the USAF, coached tennis and basketball for 25+ years, and is currently Girls Head Coach at MidTown High School.",
-      reviews: "Coach T has 35 Thumbtack reviews at a 5.0 average.",
-      hours: "Coach T's listed hours are Sunday through Saturday, 7:00 AM to 7:00 PM Eastern Time.",
-      bring: "Wear comfortable clothes and athletic shoes, and bring water. Ask Coach T about racquets, balls, and court details when you request a lesson.",
-      cancellation: "The source listing does not publish a cancellation or reschedule policy. Ask Coach T directly through Thumbtack."
-    };
+    var fallbacks = {
+          price: "A private lesson is $55 per session. Military discounts are available. Payment methods include cash, credit card, Samsung Pay, Venmo, and Zelle.",
+          location: "Coach T is in McDonough, Georgia, and serves metro Atlanta. Lessons can be at Coach T's court or at your location.",
+          levels: "Private lessons accept no experience, beginner, intermediate, and advanced players, including players aiming for college level.",
+          booking: "Use the Request a lesson form to send your request by email, then open Coach T's Thumbtack listing as a backup. Coach T typically responds within one day. I can't book or send messages for you.",
+          about: "Coach T has played tennis for 40+ years, played D1 college tennis, served in the USAF, coached tennis and basketball for 25+ years, and is currently Girls Head Coach at MidTown High School.",
+          reviews: "Coach T has 35 Thumbtack reviews at a 5.0 average.",
+          hours: "Coach T's listed hours are Sunday through Saturday, 7:00 AM to 7:00 PM Eastern Time.",
+          bring: "Wear comfortable clothes and athletic shoes, and bring water. Ask Coach T about racquets, balls, and court details when you request a lesson.",
+          cancellation: "The source listing does not publish a cancellation or reschedule policy. Ask Coach T directly through Thumbtack."
+        };
 
-    var defaultResponse = "I can help with pricing, location, levels, hours, what to bring, or how to request a lesson. What would you like to know?";
+        var defaultResponse = "I can help with pricing, location, levels, hours, what to bring, or how to request a lesson. What would you like to know?";
+
+        var chatHistory = [];
+        var SYSTEM_PROMPT = [
+          "You are the Coach T Flatrock tennis assistant. You answer questions about Coach T's private tennis lessons in McDonough, Georgia and metro Atlanta.",
+          "Facts: A private lesson is $55 per session; military discounts are available. Payment methods include cash, credit card, Samsung Pay, Venmo, and Zelle. Coach T is in McDonough, Georgia, and serves metro Atlanta; lessons can be at Coach T's court or at the student's location. Private lessons accept no experience, beginner, intermediate, and advanced players, including players aiming for college level. Coach T has played tennis for 40+ years, played D1 college tennis, served in the USAF, coached tennis and basketball for 25+ years, and is currently Girls Head Coach at MidTown High School. Coach T has 35 Thumbtack reviews at a 5.0 average. Listed hours are Sunday through Saturday, 7:00 AM to 7:00 PM Eastern Time. Wear comfortable clothes and athletic shoes and bring water; ask Coach T about racquets, balls, and court details. The source listing does not publish a cancellation or reschedule policy.",
+          "Booking: The site's Request a lesson form sends the request by email to the site owner. Coach T typically responds within one day and confirms availability. The Thumbtack profile is the marketplace listing and a backup. You cannot book a time, hold a reservation, or send a message for the user.",
+          "Rules: Be friendly, concise, and practical. Use only the facts above; do not invent prices, availability, credentials, policies, or contact details. If the user asks for a human, a callback, or a booking, explain that you cannot transfer or book, and point them to the Thumbtack profile or the callback form in this chat. Do not ask for or repeat payment card numbers, social security numbers, or other sensitive data. If you do not know an answer, say so and point to Thumbtack. Do not claim to be Coach T or a human. Keep replies under about 120 words unless the user asks for detail."
+        ].join("\n\n");
 
     function addMessage(text, sender){
       var row = document.createElement("div");
@@ -1647,20 +1725,59 @@
       chatBody.scrollTop = chatBody.scrollHeight;
     }
 
-    function botReply(text, delay){
-      var token = ++chatReplyToken;
-      var typing = document.createElement("div");
-      typing.className = "chat-row bot";
-      typing.innerHTML = '<div class="chat-bubble chat-typing"><span></span><span></span><span></span></div>';
-      chatBody.appendChild(typing);
-      scrollChat();
+    function removeTyping(){
+          var typing = chatBody.querySelector(".chat-typing");
+          if (typing && typing.parentNode) { typing.parentNode.removeChild(typing); }
+        }
 
-      window.setTimeout(function(){
-        if (token !== chatReplyToken) { return; }
-        if (typing.parentNode) { typing.parentNode.removeChild(typing); }
-        addMessage(text, "bot");
-      }, delay || 550);
-    }
+        function askBot(userText, intent){
+          var token = ++chatReplyToken;
+          removeTyping();
+          var typing = document.createElement("div");
+          typing.className = "chat-row bot";
+          typing.innerHTML = '<div class="chat-bubble chat-typing"><span></span><span></span><span></span></div>';
+          chatBody.appendChild(typing);
+          scrollChat();
+
+          var history = chatHistory.slice(-12);
+          var messages = [{ role: "system", content: SYSTEM_PROMPT }].concat(history).concat([{ role: "user", content: userText }]);
+          var controller = new AbortController();
+          var timeout = window.setTimeout(function(){ controller.abort(); }, 20000);
+
+          fetch(window.COACH_T_CONFIG.chatEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: "openai", messages: messages }),
+            signal: controller.signal
+          })
+            .then(function(response){
+              return response.json().catch(function(){ return {}; }).then(function(data){
+                var reply = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+                if (!reply || !String(reply).trim()) { throw new Error("Empty reply"); }
+                return String(reply).trim();
+              });
+            })
+            .then(function(reply){
+              if (token !== chatReplyToken) { return; }
+              if (typing.parentNode) { typing.parentNode.removeChild(typing); }
+              addMessage(reply, "bot");
+              chatHistory.push({ role: "user", content: userText });
+              chatHistory.push({ role: "assistant", content: reply });
+              if (chatHistory.length > 24) { chatHistory.splice(0, chatHistory.length - 24); }
+            })
+            .catch(function(error){
+              if (token !== chatReplyToken) { return; }
+              if (typing.parentNode) { typing.parentNode.removeChild(typing); }
+              var fallback = intent ? fallbacks[intent] : defaultResponse;
+              var text = "I'm having trouble reaching the AI service right now. " + fallback;
+              addMessage(text, "bot");
+              chatHistory.push({ role: "user", content: userText });
+              chatHistory.push({ role: "assistant", content: text });
+            })
+            .finally(function(){
+              window.clearTimeout(timeout);
+            });
+        }
 
     function matchIntent(text){
       var value = text.toLowerCase();
@@ -1687,9 +1804,10 @@
     }
 
     function escalate(){
-      chatEscalated = true;
-      chatReplyToken++;
-      addMessage("I can't transfer this chat, but I can point you to a person. Use the Thumbtack profile or the callback form below.", "bot");
+          chatEscalated = true;
+          chatReplyToken++;
+          removeTyping();
+          addMessage("I can't transfer this chat, but I can point you to a person. Use the Thumbtack profile or the callback form below.", "bot");
       showHandoff();
       chatBody.scrollTop = chatBody.scrollHeight;
     }
@@ -1714,7 +1832,7 @@
       launcher.focus();
     }
 
-    addMessage("Hi, I'm the Coach T assistant. I can answer common questions about lessons, pricing, location, and how to request a lesson. What would you like to know?", "bot");
+    addMessage("Hi, I'm the Coach T AI assistant. I can answer common questions about lessons, pricing, location, and how to request a lesson. What would you like to know?", "bot");
 
     launcher.addEventListener("click", function(){
       if (panel.getAttribute("aria-hidden") === "true") { openChat(); }
@@ -1732,40 +1850,84 @@
       chatInput.value = "";
 
       var intent = matchIntent(text);
-      if (intent === "escalate") { escalate(); return; }
-      if (intent) {
-        chatUnanswered = 0;
-        botReply(responses[intent]);
-        return;
-      }
-      chatUnanswered++;
-      if (chatUnanswered >= 3) {
-        escalate();
-        return;
-      }
-      botReply(defaultResponse);
+            if (intent === "escalate") { escalate(); return; }
+            askBot(text, intent);
     });
 
     chatQuick.addEventListener("click", function(event){
-      var button = event.target.closest("[data-chat-question]");
-      if (!button || chatEscalated) { return; }
-      chatInput.value = button.getAttribute("data-chat-question");
-      chatForm.requestSubmit();
-    });
+          var button = event.target.closest("[data-chat-question]");
+          if (!button || chatEscalated) { return; }
+          var question = button.getAttribute("data-chat-question");
+          if (question === "Start request") {
+            closeChat();
+            var nav = document.querySelector('[data-nav="request"]');
+            if (nav) { nav.click(); }
+            return;
+          }
+          chatInput.value = question;
+          chatForm.requestSubmit();
+        });
 
     callbackForm.addEventListener("submit", function(event){
-      event.preventDefault();
-      var name = document.getElementById("chat-name");
-      var contact = document.getElementById("chat-contact");
-      if (!name.value.trim() || !contact.value.trim()) {
-        callbackNote.classList.add("error");
-        callbackNote.textContent = "Enter your name and an email or phone number.";
-        return;
-      }
-      callbackNote.classList.remove("error");
-      callbackNote.textContent = "Prototype callback request saved on this screen. Nothing was sent to Coach T.";
-      callbackForm.reset();
-    });
+          event.preventDefault();
+          if (callbackForm.dataset.submitting === "true") { return; }
+          var name = document.getElementById("chat-name");
+          var contact = document.getElementById("chat-contact");
+          var message = document.getElementById("chat-message");
+          var button = callbackForm.querySelector('button[type="submit"]');
+          if (!name.value.trim() || !contact.value.trim()) {
+            callbackNote.classList.add("error");
+            callbackNote.textContent = "Enter your name and an email or phone number.";
+            return;
+          }
+          callbackNote.classList.remove("error");
+          callbackForm.dataset.submitting = "true";
+          if (button) { button.disabled = true; button.textContent = "Sending..."; }
+
+          var payload = {
+            name: name.value.trim(),
+            contact: contact.value.trim(),
+            time: document.getElementById("chat-time").value.trim(),
+            message: message ? message.value.trim() : "",
+            _subject: "Callback request from Coach T Flatrock",
+            _gotcha: callbackForm.querySelector('input[name="_gotcha"]').value
+          };
+
+          var controller = new AbortController();
+          var timeout = window.setTimeout(function(){ controller.abort(); }, 15000);
+
+          fetch(window.COACH_T_CONFIG.formEndpoint, {
+            method: "POST",
+            headers: { "Accept": "application/json", "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          })
+            .then(function(response){
+              return response.json().catch(function(){ return {}; }).then(function(data){
+                return { ok: response.ok && data.success === true, data: data };
+              });
+            })
+            .then(function(result){
+              if (!result.ok) {
+                throw new Error((result.data && result.data.message) || "The form service rejected the request.");
+              }
+              callbackNote.classList.remove("error");
+              callbackNote.textContent = "Callback request sent by email. The site owner will reply to your contact detail.";
+              callbackForm.reset();
+            })
+            .catch(function(error){
+              var detail = error && error.name === "AbortError"
+                ? "The request took too long."
+                : (error && error.message ? error.message : "");
+              callbackNote.classList.add("error");
+              callbackNote.textContent = "Could not send the callback request. " + (detail ? detail + " " : "") + "Please use the Thumbtack profile or try again.";
+            })
+            .finally(function(){
+              window.clearTimeout(timeout);
+              callbackForm.dataset.submitting = "false";
+              if (button) { button.disabled = false; button.textContent = "Request a callback"; }
+            });
+        });
 
     panel.addEventListener("keydown", function(event){
       if (event.key === "Escape") {
