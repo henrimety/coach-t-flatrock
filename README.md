@@ -32,7 +32,7 @@ The site is still a prototype: the forms send email, but they do not create a bo
 - Callback form: valid submission produced "Callback request sent by email" and reset the form.
 - Chat: a pricing question returned "$55 per session"; a booking question correctly said it cannot book and pointed to the request form/Thumbtack; a simulated AI outage returned the scripted hours fallback.
 - Responsive: checked at 390 px and 1440 px; no horizontal overflow. The chat panel stays above the mobile tab bar.
-- Test submissions were sent to the site owner's inbox during verification (`wire-test@example.com`, `fail-test@example.com` was blocked by the simulated failure, and `chat-test@example.com` for the callback). Delete any test leads you do not need.
+- Test submissions were sent to the site owner's inbox during verification (`wire-test@example.com`, `live-wire@example.com`, and `live-chat@example.com`). `fail-test@example.com` was blocked by the simulated failure. Delete any test leads you do not need.
 
 ## Files
 
